@@ -2,7 +2,7 @@ websockets
 aiohttp
 asyncio
 requests
-maim_message
+maim_message==0.5.6
 loguru
 pillow
 tomlkit

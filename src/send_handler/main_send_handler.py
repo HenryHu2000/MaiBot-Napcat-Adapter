@@ -150,7 +150,8 @@ class SendHandler:
             id_name = "group_id"
         elif user_info:
             logger.debug("发送私聊消息")
-            target_id = user_info.user_id
+            cfg = message_info.additional_config or {}
+            target_id = int(cfg.get("platform_io_target_user_id") or user_info.user_id)
             action = "send_private_msg"
             id_name = "user_id"
         else:

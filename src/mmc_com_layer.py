@@ -3,8 +3,6 @@ from .config import global_config
 from .logger import logger, custom_logger
 from .send_handler.main_send_handler import send_handler
 from .recv_handler.message_sending import message_send_instance
-from maim_message.client import create_client_config, WebSocketClient
-from maim_message.message import APIMessageBase
 from typing import Dict, Any
 import importlib.metadata
 
@@ -25,7 +23,7 @@ class APIServerWrapper:
     """
     Wrapper to make WebSocketClient compatible with legacy Router interface
     """
-    def __init__(self, client: WebSocketClient):
+    def __init__(self, client: "WebSocketClient"):
         self.client = client
         self.platform = global_config.maibot_server.platform_name
 
@@ -63,7 +61,7 @@ class APIServerWrapper:
 # Global variable to hold the communication object (Router or Wrapper)
 router = None
 
-async def _legacy_message_handler_adapter(message: APIMessageBase, metadata: dict):
+async def _legacy_message_handler_adapter(message, metadata: dict):
     # Adapter to call the legacy handler with dict as expected by main_send_handler
     # send_handler.handle_message expects a dict.
     # We need to convert APIMessageBase back to dict legacy format if possible.
@@ -109,6 +107,9 @@ async def mmc_start_com():
     config = global_config.maibot_server
 
     if config.enable_api_server and HAS_MESSAGE_CONVERTER:
+        from maim_message.client import create_client_config, WebSocketClient
+        from maim_message.message import APIMessageBase
+
         logger.info("使用 API-Server 模式连接 MaiBot")
 
         # Create legacy adapter handler
